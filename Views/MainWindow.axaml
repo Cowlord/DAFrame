@@ -1,0 +1,189 @@
+<Window xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:DAFrame.ViewModels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="500"
+    x:Class="DAFrame.Views.MainWindow"
+    x:DataType="vm:MainWindowViewModel"
+    Icon="/Assets/AppIcon.ico"
+    Title="🐄 DAFrame - Dark Ages Window Inspector"
+    Width="600" Height="800"
+    CanResize="True">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="15">
+
+            <!-- Header -->
+            <Border Background="#2d2d30" Padding="15" CornerRadius="8">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="🐄 DAFrame" FontSize="24" FontWeight="Bold"
+                        Foreground="#dcdcdc" />
+                    <TextBlock Text="Window Inspector for Dark Ages MMORPG" FontSize="12"
+                        Foreground="#858585" />
+                </StackPanel>
+            </Border>
+
+            <!-- Window Title Input -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Window Title:" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBox Grid.Column="0" Text="{Binding WindowTitle}"
+                        Watermark="Enter window title (e.g., Darkages)" />
+                    <Button Grid.Column="1" Content="🔍 Check"
+                        Command="{Binding CheckWindowCommand}"
+                        Margin="8,0,0,0" Padding="20,8" />
+                    <Button Grid.Column="2" Content="🔄"
+                        Command="{Binding CheckWindowCommand}"
+                        Margin="4,0,0,0" Padding="12,8"
+                        ToolTip.Tip="Refresh window info" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Window Information -->
+            <Border Background="#252526" Padding="15" CornerRadius="8" BorderBrush="#3f3f46"
+                BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="📐 Window Information"
+                            FontWeight="SemiBold" FontSize="14" />
+                        <CheckBox Grid.Column="1" IsChecked="{Binding UseClientArea}"
+                            Content="Client Area Mode"
+                            ToolTip.Tip="When checked, W/H are client area (game rendering). When unchecked, W/H are full window." />
+                    </Grid>
+
+                    <!-- Client Area Info Display -->
+                    <TextBlock Text="{Binding ClientAreaInfo}"
+                        FontSize="11"
+                        Foreground="#858585"
+                        IsVisible="{Binding IsWindowFound}" />
+
+                    <!-- Window Style Info Display -->
+                    <TextBlock Text="{Binding WindowStyleInfo}"
+                        FontSize="10"
+                        Foreground="#858585"
+                        IsVisible="{Binding IsWindowFound}"
+                        TextWrapping="Wrap" />
+
+                    <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto"
+                        HorizontalAlignment="Stretch">
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="X:" VerticalAlignment="Center"
+                            Margin="0,0,10,8" />
+                        <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding WindowX}"
+                            Minimum="-10000" Maximum="10000" Increment="10" Margin="0,0,0,8" />
+
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Y:" VerticalAlignment="Center"
+                            Margin="20,0,10,8" />
+                        <NumericUpDown Grid.Row="0" Grid.Column="3" Value="{Binding WindowY}"
+                            Minimum="-10000" Maximum="10000" Increment="10" Margin="0,0,0,8" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Width:"
+                            VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding WindowWidth}"
+                            Minimum="100" Maximum="10000" Increment="10" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Height:"
+                            VerticalAlignment="Center" Margin="20,0,10,0" />
+                        <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding WindowHeight}"
+                            Minimum="100" Maximum="10000" Increment="10" />
+                    </Grid>
+
+                    <Button Content="📏 Resize Window" Command="{Binding ResizeWindowCommand}"
+                        HorizontalAlignment="Stretch" Padding="0,10" />
+                </StackPanel>
+            </Border>
+
+            <!-- Window State Controls -->
+            <Border Background="#252526" Padding="15" CornerRadius="8" BorderBrush="#3f3f46"
+                BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="🪟 Window State" FontWeight="SemiBold" FontSize="14" />
+
+                    <UniformGrid Columns="3" HorizontalAlignment="Stretch">
+                        <Button Content="↔️ Normal" Command="{Binding RestoreWindowCommand}"
+                            Padding="0,10" Margin="0,0,4,0" />
+                        <Button Content="🔽 Minimize" Command="{Binding MinimizeWindowCommand}"
+                            Padding="0,10" Margin="4,0,4,0" />
+                        <Button Content="🔼 Maximize" Command="{Binding MaximizeWindowCommand}"
+                            Padding="0,10" Margin="4,0,0,0" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Borderless Mode (Nuclear Option) -->
+            <Border Background="#3d1a1a" Padding="15" CornerRadius="8" BorderBrush="#6d3030"
+                BorderThickness="2">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="⚡ Borderless Mode (Nuclear Option)" FontWeight="SemiBold"
+                        FontSize="14" Foreground="#ff6666" />
+                    <TextBlock
+                        Text="Forces window to borderless fullscreen by removing all decorations. Use this if normal resize fails."
+                        FontSize="10" Foreground="#cc8888" TextWrapping="Wrap" />
+
+                    <UniformGrid Columns="2" HorizontalAlignment="Stretch">
+                        <Button Content="⚡ Force Borderless"
+                            Command="{Binding ForceBorderlessCommand}"
+                            Padding="0,10"
+                            Margin="0,0,4,0"
+                            Background="#8B0000"
+                            Foreground="White" />
+                        <Button Content="🔄 Restore Style"
+                            Command="{Binding RestoreWindowStyleCommand}"
+                            Padding="0,10"
+                            Margin="4,0,0,0" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Status Bar -->
+            <Border Background="#007acc" Padding="12" CornerRadius="8">
+                <TextBlock Text="{Binding StatusMessage}"
+                    Foreground="White"
+                    FontWeight="Medium"
+                    TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Diagnostic Info -->
+            <Border Background="#3d2800" Padding="12" CornerRadius="8" BorderBrush="#6d4800"
+                BorderThickness="1"
+                IsVisible="{Binding DiagnosticInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="🔧 Diagnostic Info:" FontWeight="SemiBold" FontSize="11"
+                        Foreground="#ffcc00" />
+                    <TextBlock Text="{Binding DiagnosticInfo}"
+                        FontSize="10"
+                        Foreground="#ffcc00"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Info Panel -->
+            <Border Background="#1e1e1e" Padding="12" CornerRadius="8" BorderBrush="#3f3f46"
+                BorderThickness="1">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="ℹ️ Quick Guide:" FontWeight="SemiBold" FontSize="12"
+                        Foreground="#dcdcdc" />
+                    <TextBlock Text="1. Enter window title and click 'Check'" FontSize="11"
+                        Foreground="#858585" />
+                    <TextBlock Text="2. Modify position/size values" FontSize="11"
+                        Foreground="#858585" />
+                    <TextBlock Text="3. Click 'Resize Window' to apply" FontSize="11"
+                        Foreground="#858585" />
+                    <TextBlock Text="4. If resize fails, use ⚡ Force Borderless (removes title bar)"
+                        FontSize="11"
+                        Foreground="#ff6666" FontWeight="SemiBold" />
+                    <TextBlock Text="5. Use 🔄 Restore Style to bring back window decorations"
+                        FontSize="11"
+                        Foreground="#858585" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</Window>
